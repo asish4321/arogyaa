@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Dashboard - Arogya</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #007aff;
+            --primary-light: #00b4d8;
+            --primary-lighter: #90e0ef;
+            --success: #10b981;
+            --success-light: #4ade80;
+            --warning: #f59e0b;
+            --warning-light: #fbbf24;
+            --danger: #ef4444;
+            --danger-light: #f87171;
+            --white: rgba(255, 255, 255, 0.9);
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --gradient: linear-gradient(135deg, var(--primary-light), var(--primary));
+
+            /* Role-specific hues */
+            --patient-hue: 240deg;
+            /* Indigo */
+            --doctor-hue: 160deg;
+            /* Teal */
+            --admin-hue: 210deg;
+            /* Blue */
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #003b5c, #001a29);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* --- Video Background & Overlays --- */
+        #video-background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            overflow: hidden;
+        }
+
+        #bg-video {
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+        }
+
+        #gradient-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, hsla(var(--patient-hue), 70%, 50%, 0.3), rgba(0, 0, 0, 0.6));
+            z-index: -2;
+            transition: background 0.5s ease;
+        }
+
+        #particle-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- Glassmorphism Helper --- */
+        .glass-panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Shimmer Effect */
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 75%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: skewX(-25deg);
+            transition: left 0.7s ease-in-out;
+        }
+
+        .glass-panel:hover:not(.no-hover)::before {
+            left: 150%;
+        }
+
+        .glass-panel:hover:not(.no-hover) {
+            box-shadow: 0 8px 40px 0 rgba(0, 122, 255, 0.4);
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .glass-panel.no-hover:hover {
+            transform: none;
+            box-shadow: var(--shadow);
+            border-color: var(--glass-border);
+        }
+
+        .glass-panel.no-hover::before {
+            display: none;
+        }
+
+
+        /* --- Button Styles --- */
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: var(--text-primary);
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 122, 255, 0.5);
+            filter: brightness(1.1);
+        }
+
+        /* --- Header / Navbar --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.25rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            padding: 1rem 5%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .navbar-logo i {
+            margin-right: 0.5rem;
+            color: var(--primary-lighter);
+        }
+
+        .navbar-nav {
+            list-style: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-item {
+            margin-left: 1.5rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 0.5rem 0;
+            transition: color 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1rem;
+            color: var(--primary-lighter);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-lighter);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--text-primary);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        /* Language & Role Selectors */
+        .settings-nav {
+            display: flex;
+            align-items: center;
+            margin-left: 1.5rem;
+        }
+
+        .glass-select-wrapper {
+            position: relative;
+            margin-left: 1rem;
+        }
+
+        .glass-select {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 0.5rem 2.5rem 0.5rem 1rem;
+            border-radius: 10px;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+
+        .glass-select option {
+            background: #001a29;
+            color: var(--text-primary);
+        }
+
+        .glass-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--primary-lighter);
+        }
+
+        .glass-select-wrapper::after {
+            content: '\f078';
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        /* Mobile Nav */
+        .hamburger-menu {
+            display: none;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .mobile-nav {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: left 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            z-index: 1000;
+        }
+
+        .mobile-nav.open {
+            left: 0;
+        }
+
+        .mobile-nav .nav-item {
+            margin: 1.5rem 0;
+        }
+
+        .mobile-nav .nav-link {
+            font-size: 1.5rem;
+        }
+
+        /* --- Page Loader --- */
+        .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #001a29;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loader-logo {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            filter: blur(5px);
+            opacity: 0.5;
+            animation: pulse-blur 2s infinite ease-in-out;
+        }
+
+        .loader-logo i {
+            margin-right: 0.5rem;
+            color: var(--primary-lighter);
+        }
+
+        @keyframes pulse-blur {
+            0% {
+                filter: blur(5px);
+                opacity: 0.5;
+                transform: scale(1);
+            }
+
+            50% {
+                filter: blur(2px);
+                opacity: 1;
+                transform: scale(1.05);
+            }
+
+            100% {
+                filter: blur(5px);
+                opacity: 0.5;
+                transform: scale(1);
+            }
+        }
+
+        .loader-wrapper.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* --- Main Content --- */
+        .main-container {
+            padding: 8rem 5% 4rem;
+            width: 100%;
+            min-height: 100vh;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* --- Dashboard Tabs --- */
+        .dashboard-tabs {
+            padding: 2rem;
+        }
+
+        .tab-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            /* Align with border */
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: var(--primary-lighter);
+            transition: width 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active::after {
+            width: 100%;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Dashboard Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Counter Cards */
+        .counter-card {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .counter-card .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .counter-card .icon.heart {
+            color: var(--danger-light);
+        }
+
+        .counter-card .icon.steps {
+            color: var(--success-light);
+        }
+
+        .counter-card .icon.sleep {
+            color: var(--primary-light);
+        }
+
+        .counter-card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .counter-card .label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        /* Chart Widgets */
+        .chart-widget {
+            padding: 2rem;
+            grid-column: 1 / -1;
+            /* Full width on small screens */
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 768px) {
+            .chart-widget.large {
+                grid-column: span 2;
+            }
+
+            .chart-widget.small {
+                grid-column: span 1;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .chart-widget.large {
+                grid-column: span 3;
+            }
+
+            .chart-widget.small {
+                grid-column: span 2;
+            }
+        }
+
+        .chart-widget h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .chart-mock {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            /* Gradient Chart Widget */
+            background: linear-gradient(45deg, var(--primary-light), var(--primary));
+            border-radius: 10px;
+            opacity: 0.3;
+        }
+
+        /* --- Footer --- */
+        .footer {
+            margin-top: 4rem;
+            padding: 4rem 5% 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-column h4 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .footer-column h4::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--primary-light);
+        }
+
+        .footer-column p,
+        .footer-column a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 0.75rem;
+            display: block;
+            transition: color 0.3s ease;
+        }
+
+        .footer-column a:hover {
+            color: var(--primary-lighter);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-icons a {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            color: var(--primary-lighter);
+            transform: scale(1.1);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--glass-border);
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 992px) {
+            .navbar-nav {
+                display: none;
+            }
+
+            .hamburger-menu {
+                display: block;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 6rem 3% 3rem;
+            }
+
+            .page-header h1 {
+                font-size: 2.5rem;
+            }
+
+            .dashboard-tabs {
+                padding: 1rem;
+            }
+
+            .tab-btn {
+                padding: 0.75rem 0.5rem;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .settings-nav {
+                display: none;
+            }
+
+            .hamburger-menu {
+                display: block;
+            }
+
+            .tab-btn {
+                flex: 1;
+                text-align: center;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="mobile-bottom-nav.css">
+</head>
+
+<body data-role="patient">
+    <div class="loader-wrapper">
+        <div class="loader-logo"><i class="fa-solid fa-heart-pulse"></i>Arogya</div>
+    </div>
+
+    <div id="video-background-container">
+        <video autoplay muted loop playsinline id="bg-video"
+            poster="https://images.unsplash.com/photo-1576091160550-217359f4ecf8?auto=format&fit=crop&w=1920&q=80">
+            <source
+                src="https://assets.mixkit.co/videos/preview/mixkit-medical-professional-working-with-a-laptop-40156-large.mp4"
+                type="video/mp4">
+        </video>
+        <div id="gradient-overlay"></div>
+        <canvas id="particle-overlay"></canvas>
+    </div>
+
+    <nav class="navbar">
+        <a href="index.html" class="navbar-logo"><i class="fa-solid fa-heart-pulse"></i>Arogya</a>
+
+        <ul class="navbar-nav">
+            <li class="nav-item"><a href="index.html" class="nav-link" data-lang-key="navHome"><i
+                        class="fas fa-home"></i>Home</a></li>
+            <li class="nav-item"><a href="about.html" class="nav-link" data-lang-key="navAbout"><i
+                        class="fas fa-info-circle"></i>About Us</a></li>
+            <li class="nav-item"><a href="health-dashboard.html" class="nav-link active" data-lang-key="navDashboard"><i
+                        class="fas fa-th-large"></i>Dashboard</a></li>
+            <li class="nav-item"><a href="symptom.html" class="nav-link" data-lang-key="navSymptom"><i
+                        class="fas fa-brain"></i>AI Checker</a></li>
+            <li class="nav-item"><a href="records.html" class="nav-link" data-lang-key="navRecords"><i
+                        class="fas fa-file-medical"></i>Records</a></li>
+            <li class="nav-item"><a href="donors.html" class="nav-link" data-lang-key="navDonors"><i
+                        class="fas fa-hand-holding-heart"></i>Donors</a></li>
+            <li class="nav-item"><a href="emergency.html" class="nav-link" data-lang-key="navEmergency"><i
+                        class="fas fa-ambulance"></i>Emergency</a></li>
+            <li class="nav-item"><a href="contact.html" class="nav-link" data-lang-key="navContact"><i
+                        class="fas fa-envelope"></i>Contact</a></li>
+        </ul>
+
+        <div class="settings-nav">
+            <div class="glass-select-wrapper">
+                <select id="language-selector" class="glass-select">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी (Hindi)</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                </select>
+            </div>
+
+            <!-- Role Selector Removed -->
+            <div id="auth-container" style="margin-left: 1rem;">
+                <a href="login.html" class="btn btn-primary" data-lang-key="navLogin">Login</a>
+            </div>
+            <div class="hamburger-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <div class="mobile-nav">
+    </div>
+
+    <main class="main-container">
+        <header class="page-header">
+            <h1 data-lang-key="dashTitle">Your Health Dashboard</h1>
+            <p data-lang-key="dashSubtitle">Monitor your vitals, nutrition, and fitness progress.</p>
+        </header>
+
+        <div class="glass-panel no-hover dashboard-tabs">
+            <div class="tab-nav">
+                <button class="tab-btn active" data-tab="vitals" data-lang-key="tabVitals">Vitals</button>
+                <button class="tab-btn" data-tab="nutrition" data-lang-key="tabNutrition">Nutrition</button>
+                <button class="tab-btn" data-tab="fitness" data-lang-key="tabFitness">Fitness</button>
+            </div>
+
+            <div id="vitals-tab" class="tab-content active">
+                <div class="dashboard-grid">
+                    <div class="glass-panel counter-card">
+                        <i class="fas fa-heartbeat icon heart"></i>
+                        <div class="number animated-counter" data-target="72">0</div>
+                        <div class="label" data-lang-key="counterBPM">Resting BPM</div>
+                    </div>
+                    <div class="glass-panel counter-card">
+                        <i class="fas fa-shoe-prints icon steps"></i>
+                        <div class="number animated-counter" data-target="8250" data-format-int>0</div>
+                        <div class="label" data-lang-key="counterSteps">Steps Today</div>
+                    </div>
+                    <div class="glass-panel counter-card">
+                        <i class="fas fa-bed icon sleep"></i>
+                        <div class="number animated-counter" data-target="7.5" data-format-float>0.0</div>
+                        <div class="label" data-lang-key="counterSleep">Hours Sleep</div>
+                    </div>
+
+                    <div class="glass-panel no-hover chart-widget large">
+                        <h3 data-lang-key="chartBP">Blood Pressure (Last 30 Days)</h3>
+                        <div class="chart-mock" data-lang-key="chartMock">Mock Chart</div>
+                    </div>
+                    <div class="glass-panel no-hover chart-widget small">
+                        <h3 data-lang-key="chartSleep">Sleep Analysis</h3>
+                        <div class="chart-mock" data-lang-key="chartMock">Mock Chart</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="nutrition-tab" class="tab-content">
+                <div class="dashboard-grid">
+                    <div class="glass-panel counter-card">
+                        <i class="fas fa-utensils icon" style="color: var(--warning-light)"></i>
+                        <div class="number animated-counter" data-target="1890" data-format-int>0</div>
+                        <div class="label" data-lang-key="counterCalories">Calories Eaten</div>
+                    </div>
+                    <div class="glass-panel counter-card">
+                        <i class="fas fa-glass-whiskey icon" style="color: var(--primary-light)"></i>
+                        <div class="number animated-counter" data-target="2.1" data-format-float>0.0</div>
+                        <div class="label" data-lang-key="counterWater">Liters Water</div>
+                    </div>
+                    <div class="glass-panel no-hover chart-widget large">
+                        <h3 data-lang-key="chartMacros">Macronutrient Breakdown</h3>
+                        <div class="chart-mock" data-lang-key="chartMock">Mock Chart</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="fitness-tab" class="tab-content">
+                <div class="dashboard-grid">
+                    <div class="glass-panel counter-card">
+                        <i class="fas fa-fire icon" style="color: var(--danger-light)"></i>
+                        <div class="number animated-counter" data-target="420" data-format-int>0</div>
+                        <div class="label" data-lang-key="counterBurned">Calories Burned</div>
+                    </div>
+                    <div class="glass-panel counter-card">
+                        <i class="fas fa-stopwatch icon" style="color: var(--success-light)"></i>
+                        <div class="number animated-counter" data-target="45" data-format-int>0</div>
+                        <div class="label" data-lang-key="counterWorkout">Mins Workout</div>
+                    </div>
+                    <div class="glass-panel no-hover chart-widget large">
+                        <h3 data-lang-key="chartActivity">Weekly Activity</h3>
+                        <div class="chart-mock" data-lang-key="chartMock">Mock Chart</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- AI Assistant Button -->
+        <button id="ai-chat-btn" title="AI Health Assistant"
+            style="position: fixed; bottom: 8rem; right: 2rem; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4); z-index: 1000; border: none; cursor: pointer; transition: all 0.3s ease;">
+            <i class="fas fa-robot"></i>
+        </button>
+
+        <!-- AI Chat Interface -->
+        <div id="ai-chat-interface"
+            style="position: fixed; bottom: 10rem; right: 2rem; width: 350px; height: 600px; background: rgba(30, 30, 30, 0.98); backdrop-filter: blur(20px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 40px rgba(0,0,0,0.5); z-index: 999; display: none; flex-direction: column; overflow: hidden;">
+            <!-- Chat Header -->
+            <div
+                style="padding: 1rem; background: linear-gradient(135deg, #667eea, #764ba2); color: white; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="margin: 0; font-size: 1.1rem;">🤖 AI Health Assistant</h3>
+                    <small style="opacity: 0.9;">Powered by Groq</small>
+                </div>
+                <select id="chat-lang-select"
+                    style="background: rgba(255,255,255,0.2); border: none; color: white; border-radius: 5px; padding: 2px; font-size: 0.8rem; margin-right: 10px;">
+                    <option value="en-US" style="color: black;">EN</option>
+                    <option value="hi-IN" style="color: black;">HI</option>
+                    <option value="te-IN" style="color: black;">TE</option>
+                </select>
+                <button id="close-chat"
+                    style="background: transparent; border: none; color: white; font-size: 1.5rem; cursor: pointer; padding: 0; width: 30px; height: 30px;">×</button>
+            </div>
+
+            <!-- Spline Bot with watermark blocker -->
+            <div style="height: 200px; width: 100%; overflow: hidden; background: rgba(0,0,0,0.1); position: relative;">
+                <iframe src='https://my.spline.design/nancylookingaround-kgZLY8E1RpIQAbnTseZxSBNm/?logo=0'
+                    frameborder='0' width='100%' height='100%'></iframe>
+                <div
+                    style="position: absolute; bottom: 0; right: 0; width: 200px; height: 40px; background: linear-gradient(to right, transparent, rgba(30,30,30,1)); z-index: 10; pointer-events: none;">
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chat-messages"
+                style="flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                <div
+                    style="background: rgba(102, 126, 234, 0.2); padding: 0.75rem; border-radius: 10px; border-left: 3px solid #667eea;">
+                    <strong style="color: #667eea;">AI Assistant</strong>
+                    <p style="margin: 0.5rem 0 0 0; color: #ccc; font-size: 0.9rem;">Hello! I'm your AI health
+                        assistant. How can I help you today?</p>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div style="padding: 1rem; border-top: 1px solid rgba(255,255,255,0.1); background: rgba(20,20,20,0.8);">
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="text" id="chat-input" placeholder="Ask me anything about health..."
+                        style="flex: 1; padding: 0.75rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; color: white; font-size: 0.9rem;">
+                    <button id="voice-btn" title="Voice Input"
+                        style="padding: 0.75rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; color: white; cursor: pointer; font-size: 1rem; min-width: 45px;">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button id="send-chat"
+                        style="padding: 0.75rem 1.25rem; background: linear-gradient(135deg, #667eea, #764ba2); border: none; border-radius: 10px; color: white; cursor: pointer; font-weight: 600;">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
+                    <small style="color: #888; font-size: 0.75rem;">Press Enter to send or click mic for voice</small>
+                    <label
+                        style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: #888; cursor: pointer;">
+                        <input type="checkbox" id="auto-speak" style="cursor: pointer;">
+                        <span>Auto-speak responses</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Ambulance Button -->
+        <a href="ambulance-hospital.html" class="emergency-fab" title="Emergency Services"
+            style="position: fixed; bottom: 2rem; right: 2rem; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #ff1744, #d50000); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 20px rgba(255, 23, 68, 0.4); z-index: 1000; text-decoration: none; transition: all 0.3s ease; animation: pulse-danger 2s infinite;">
+            <i class="fas fa-ambulance"></i>
+        </a>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-column">
+                <h4 data-lang-key="footerAbout">About Arogya</h4>
+                <p data-lang-key="footerAboutText">Arogya is an intelligent telemedicine and healthcare ecosystem
+                    designed to provide smart, compassionate, and accessible healthcare for everyone.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h4 data-lang-key="footerQuickLinks">Quick Links</h4>
+                <a href="index.html" data-lang-key="navHome">Home</a>
+                <a href="about.html" data-lang-key="navAbout">About Us</a>
+                <a href="symptom.html" data-lang-key="navSymptom">Symptom Checker</a>
+                <a href="pharmacy.html" data-lang-key="navPharmacy">Pharmacy</a>
+            </div>
+            <div class="footer-column">
+                <h4 data-lang-key="footerContact">Contact Info</h4>
+                <p><i class="fas fa-map-marker-alt"></i> 123 Health St, Medicity</p>
+                <p><i class="fas fa-phone-alt"></i> +1 (555) 123-4567</p>
+                <p><i class="fas fa-envelope"></i> support@arogya.ai</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2025 Arogya. All rights reserved.
+        </div>
+    </footer>
+
+    <script type="module">
+        import { auth, db } from "./firebase-config.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Auth & Data Logic
+            const authContainer = document.getElementById('auth-container');
+
+            onAuthStateChanged(auth, async (user) => {
+                if (!user) {
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                // Logged In Logic
+                let userName = user.displayName || 'User';
+                let role = localStorage.getItem('arogyaRole') || 'patient';
+
+                try {
+                    const userDoc = await getDoc(doc(db, "users", user.uid));
+                    if (userDoc.exists()) {
+                        const data = userDoc.data();
+                        userName = data.name || userName;
+                        role = data.role || role;
+                        localStorage.setItem('arogyaRole', role);
+
+                        // Populate Vitals / Dashboard Data
+                        updateDashboardData(data);
+                    }
+                } catch (e) { console.error("Error fetching user data:", e); }
+
+                // Update UI for Role
+                // (Existing updateRoleBasedUI called later will use localStorage)
+
+                // Render Profile Dropdown
+                let dashboardLink = 'health-dashboard.html';
+                if (role === 'doctor') dashboardLink = 'appointments.html';
+                if (role === 'admin') dashboardLink = 'admin-dashboard.html';
+
+                authContainer.innerHTML = `
+                    <div class="glass-select-wrapper" style="position: relative; margin-left:0;">
+                        <button id="profile-dropdown-btn" class="glass-select" style="display:flex; align-items:center; gap:0.5rem; padding-right:1rem;">
+                            <i class="fas fa-user-circle" style="font-size:1.2rem; color:var(--primary-lighter);"></i>
+                            <span style="max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${userName}</span>
+                        </button>
+                        <div id="profile-dropdown-menu" style="position: absolute; top: 110%; right: 0; background: var(--glass-bg); backdrop-filter: blur(15px); border: 1px solid var(--glass-border); border-radius: 10px; min-width: 200px; display: none; flex-direction: column; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.3); z-index: 2000;">
+                            <div style="padding: 1rem; border-bottom: 1px solid var(--glass-border);">
+                                <small style="color:var(--text-secondary);">Signed in as</small>
+                                <div style="font-weight:600;">${userName}</div>
+                                <small style="text-transform:uppercase; font-size:0.7rem; color:var(--primary-lighter);">${role}</small>
+                            </div>
+                            <a href="${dashboardLink}" style="padding: 0.75rem 1rem; color: var(--text-primary); text-decoration: none; transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'"><i class="fas fa-columns" style="width:20px;"></i> Dashboard</a>
+                            <a href="settings.html" style="padding: 0.75rem 1rem; color: var(--text-primary); text-decoration: none; transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'"><i class="fas fa-cog" style="width:20px;"></i> Settings</a>
+                            <div style="border-top: 1px solid var(--glass-border);"></div>
+                            <button id="logout-btn" style="width:100%; text-align:left; padding: 0.75rem 1rem; background: transparent; border: none; color: #ef4444; cursor: pointer; font-family: inherit; font-size: 1rem;" onmouseover="this.style.background='rgba(239,68,68,0.1)'" onmouseout="this.style.background='transparent'"><i class="fas fa-sign-out-alt" style="width:20px;"></i> Logout</button>
+                        </div>
+                    </div>
+                `;
+
+                // Dropdown Events
+                setTimeout(() => {
+                    const btn = document.getElementById('profile-dropdown-btn');
+                    const menu = document.getElementById('profile-dropdown-menu');
+                    const logoutBtn = document.getElementById('logout-btn');
+                    if (btn && menu) {
+                        btn.addEventListener('click', (e) => { e.stopPropagation(); menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex'; });
+                        document.addEventListener('click', () => menu.style.display = 'none');
+                        menu.addEventListener('click', (e) => e.stopPropagation());
+                    }
+                    if (logoutBtn) logoutBtn.addEventListener('click', () => signOut(auth).then(() => window.location.reload()));
+                }, 0);
+            });
+
+            function updateDashboardData(data) {
+                // Helper: Update text inside .number sibling of .icon
+                const updateVal = (iconSelector, value, suffix = '') => {
+                    const icon = document.querySelector(iconSelector);
+                    if (icon && icon.nextElementSibling) {
+                        icon.nextElementSibling.innerText = value + suffix;
+                        icon.nextElementSibling.dataset.target = value; // Update for animation
+                    }
+                };
+
+                // Vitals
+                // Note: We check if data exists, otherwise keep defaults or show '--'
+                updateVal('.icon.heart', data.bpm || 72);
+                updateVal('.icon.steps', data.steps || 5000);
+                updateVal('.icon.sleep', data.sleep || 7.5);
+
+                // Nutrition
+                // We'd probably need nested objects like data.nutrition.calories
+                // For MVP flat structure or random if missing
+                updateVal('.fa-utensils', (data.nutrition ? data.nutrition.calories : 2000));
+                updateVal('.fa-glass-whiskey', (data.nutrition ? data.nutrition.water : 2.5));
+
+                // Fitness
+                updateVal('.fa-fire', (data.fitness ? data.fitness.burned : 400));
+                updateVal('.fa-stopwatch', (data.fitness ? data.fitness.workout : 30));
+            }
+
+            // --- Page Loader ---
+            const loaderWrapper = document.querySelector('.loader-wrapper');
+            window.addEventListener('load', () => {
+                loaderWrapper.classList.add('hidden');
+            });
+
+            // --- Navbar Scroll Effect ---
+            const navbar = document.querySelector('.navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+
+            // --- Particle Animation ---
+            const canvas = document.getElementById('particle-overlay');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            function initParticles() {
+                particles = [];
+                let particleCount = Math.floor(canvas.width * canvas.height / 25000);
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        size: Math.random() * 2 + 1,
+                        speedX: (Math.random() * 0.5 - 0.25),
+                        speedY: (Math.random() * 0.5 - 0.25),
+                        opacity: Math.random() * 0.3 + 0.1
+                    });
+                }
+            }
+
+            function drawParticles() {
+                if (ctx) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    particles.forEach(p => {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(144, 224, 239, ${p.opacity})`; // #90e0ef
+                        ctx.fill();
+
+                        p.x += p.speedX;
+                        p.y += p.speedY;
+
+                        if (p.x < -p.size) p.x = canvas.width + p.size;
+                        if (p.x > canvas.width + p.size) p.x = -p.size;
+                        if (p.y < -p.size) p.y = canvas.height + p.size;
+                        if (p.y > canvas.height + p.size) p.y = -p.size;
+                    });
+                }
+                requestAnimationFrame(drawParticles);
+            }
+
+            const bgVideo = document.getElementById('bg-video');
+            bgVideo.addEventListener('error', () => {
+                console.warn('Video failed to load. Displaying static gradient.');
+                bgVideo.style.display = 'none';
+            });
+
+            if (canvas.getContext) {
+                resizeCanvas();
+                initParticles();
+                drawParticles();
+                window.addEventListener('resize', () => {
+                    resizeCanvas();
+                    initParticles();
+                });
+            }
+
+
+            // --- Multi-Language Support ---
+            const translations = {
+                en: {
+                    navHome: "Home",
+                    navAbout: "About Us",
+                    navSymptom: "AI Checker",
+                    navTelemedicine: "Telemedicine",
+                    navRecords: "Records",
+                    navPharmacy: "Pharmacy",
+                    navDonors: "Donors",
+                    navDashboard: "Dashboard",
+                    navPatients: "Patients",
+                    navAppointments: "Appointments",
+                    navPrescription: "Create Prescription",
+                    navAdminDashboard: "Dashboard",
+                    navUserMgmt: "User Mgmt",
+                    navAnalytics: "Analytics",
+                    navSettings: "Settings",
+                    navContact: "Contact",
+                    navLogin: "Login / Sign Up",
+                    dashTitle: "Your Health Dashboard",
+                    dashSubtitle: "Monitor your vitals, nutrition, and fitness progress.",
+                    tabVitals: "Vitals",
+                    tabNutrition: "Nutrition",
+                    tabFitness: "Fitness",
+                    counterBPM: "Resting BPM",
+                    counterSteps: "Steps Today",
+                    counterSleep: "Hours Sleep",
+                    chartBP: "Blood Pressure (Last 30 Days)",
+                    chartSleep: "Sleep Analysis",
+                    chartMock: "Mock Chart",
+                    counterCalories: "Calories Eaten",
+                    counterWater: "Liters Water",
+                    chartMacros: "Macronutrient Breakdown",
+                    counterBurned: "Calories Burned",
+                    counterWorkout: "Mins Workout",
+                    chartActivity: "Weekly Activity",
+                    footerAbout: "About Arogya",
+                    footerAboutText: "Arogya is an intelligent telemedicine and healthcare ecosystem designed to provide smart, compassionate, and accessible healthcare for everyone.",
+                    footerQuickLinks: "Quick Links",
+                    footerContact: "Contact Info"
+                },
+                hi: {
+                    navHome: "होम",
+                    navAbout: "हमारे बारे में",
+                    navSymptom: "लक्षण परीक्षक",
+                    navTelemedicine: "टेलीमेडिसिन",
+                    navRecords: "रिकॉर्ड",
+                    navPharmacy: "फार्मेसी",
+                    navDonors: "दाता",
+                    navDashboard: "डैशबोर्ड",
+                    navPatients: "मरीजों",
+                    navAppointments: "मुलाकातें",
+                    navPrescription: "प्रिस्क्रिप्शन बनाएं",
+                    navAdminDashboard: "डैशबोर्ड",
+                    navUserMgmt: "उपयोगकर्ता प्रबंधन",
+                    navAnalytics: "विश्लेषिकी",
+                    navSettings: "सेटिंग्स",
+                    navContact: "संपर्क",
+                    navLogin: "लॉगिन / साइन अप",
+                    dashTitle: "आपका स्वास्थ्य डैशबोर्ड",
+                    dashSubtitle: "अपने महत्वपूर्ण संकेतों, पोषण और फिटनेस प्रगति की निगरानी करें।",
+                    tabVitals: "महत्वपूर्ण संकेत",
+                    tabNutrition: "पोषण",
+                    tabFitness: "फिटनेस",
+                    counterBPM: "रेस्टिंग बीपीएम",
+                    counterSteps: "आज के कदम",
+                    counterSleep: "घंटे नींद",
+                    chartBP: "रक्तचाप (पिछले 30 दिन)",
+                    chartSleep: "नींद का विश्लेषण",
+                    chartMock: "मॉक चार्ट",
+                    counterCalories: "खाई गई कैलोरी",
+                    counterWater: "लीटर पानी",
+                    chartMacros: "मैक्रोन्यूट्रिएंट ब्रेकडाउन",
+                    counterBurned: "बर्न की गई कैलोरी",
+                    counterWorkout: "मिनट वर्कआउट",
+                    chartActivity: "साप्ताहिक गतिविधि",
+                    footerAbout: "आरोग्य के बारे में",
+                    footerAboutText: "आरोग्य एक बुद्धिमान टेलीमेडिसिन और हेल्थकेयर इकोसिस्टम है जिसे सभी के लिए स्मार्ट, दयालु और सुलभ स्वास्थ्य सेवा प्रदान करने के लिए डिज़ाइन किया गया है।",
+                    footerQuickLinks: "त्वरित लिंक्स",
+                    footerContact: "संपर्क जानकारी"
+                },
+                te: {
+                    navHome: "హోమ్",
+                    navAbout: "మా గురించి",
+                    navSymptom: "AI లక్షణ తనిఖీ",
+                    navTelemedicine: "టెలిమెడిసిన్",
+                    navRecords: "రికార్డులు",
+                    navPharmacy: "ఫార్మసీ",
+                    navDonors: "దాతలు",
+                    navDashboard: "డాష్‌బోర్డ్",
+                    navPatients: "రోగులు",
+                    navAppointments: "అపాయింట్‌మెంట్లు",
+                    navPrescription: "ప్రిస్క్రిప్షన్ సృష్టించండి",
+                    navAdminDashboard: "డాష్బోర్డ్",
+                    navUserMgmt: "వినియోగదారు నిర్వహణ",
+                    navAnalytics: "విశ్లేషణలు",
+                    navSettings: "సెట్టింగ్‌లు",
+                    navContact: "సంప్రదించండి",
+                    navLogin: "లాగిన్ / సైన్ అప్",
+                    dashTitle: "మీ ఆరోగ్య డాష్‌బోర్డ్",
+                    dashSubtitle: "మీ వైటల్స్, పోషణ మరియు ఫిట్‌నెస్ పురోగతిని పర్యవేక్షించండి.",
+                    tabVitals: "వైటల్స్",
+                    tabNutrition: "పోషణ",
+                    tabFitness: "ఫిట్‌నెస్",
+                    counterBPM: "రెస్టింగ్ BPM",
+                    counterSteps: "ఈరోజు అడుగులు",
+                    counterSleep: "గంటల నిద్ర",
+                    chartBP: "రక్తపోటు (గత 30 రోజులు)",
+                    chartSleep: "నిద్ర విశ్లేషణ",
+                    chartMock: "మాక్ చార్ట్",
+                    counterCalories: "తిన్న కేలరీలు",
+                    counterWater: "లీటర్ల నీరు",
+                    chartMacros: "మాక్రోన్యూట్రియెంట్ బ్రేక్‌డౌన్",
+                    counterBurned: "ఖర్చు చేసిన కేలరీలు",
+                    counterWorkout: "నిమిషాల వ్యాయామం",
+                    chartActivity: "వారపు కార్యాచరణ",
+                    footerAbout: "ఆరోగ్య గురించి",
+                    footerAboutText: "ఆరోగ్య అనేది ప్రతిఒక్కరికీ స్మార్ట్, కారుణ్య మరియు ప్రాప్యత ఆరోగ్య సంరక్షణను అందించడానికి రూపొందించబడిన ఒక తెలివైన టెలిమెడిసిన్ మరియు ఆరోగ్య సంరక్షణ పర్యావరణ వ్యవస్థ.",
+                    footerQuickLinks: "త్వరిత లింకులు",
+                    footerContact: "సంప్రదింపు సమాచారం"
+                }
+            };
+
+            const langSelector = document.getElementById('language-selector');
+            let currentLang = localStorage.getItem('arogyaLang') || 'en';
+
+            function updateLanguage() {
+                const lang = langSelector.value;
+                localStorage.setItem('arogyaLang', lang);
+                currentLang = lang;
+
+                document.documentElement.lang = lang;
+
+                const elements = document.querySelectorAll('[data-lang-key]');
+                elements.forEach(el => {
+                    const key = el.getAttribute('data-lang-key');
+                    if (translations[lang] && translations[lang][key]) {
+                        el.innerText = translations[lang][key];
+                    }
+                });
+            }
+
+            langSelector.value = currentLang;
+            langSelector.addEventListener('change', updateLanguage);
+
+
+            // --- Role System ---
+            let currentUserRole = localStorage.getItem('arogyarole') || 'patient';
+
+            function updateRoleBasedUI() {
+                const role = currentUserRole;
+                document.body.setAttribute('data-role', role);
+
+                // Update Gradient Hue
+                let hue = 240; // Default (Patient)
+                if (role === 'doctor') hue = 160;
+                if (role === 'admin') hue = 210;
+                document.getElementById('gradient-overlay').style.background = `linear-gradient(135deg, hsla(${hue}, 70%, 50%, 0.3), rgba(0, 0, 0, 0.6))`;
+
+                // Filter Nav Links
+                const allNavLinks = document.querySelectorAll('.navbar-nav .nav-item, .mobile-nav .nav-item');
+                allNavLinks.forEach(link => {
+                    link.style.display = 'block'; // Show by default
+                    if (link.classList.contains('role-patient') && role !== 'patient') {
+                        link.style.display = 'none';
+                    }
+                    if (link.classList.contains('role-doctor') && role !== 'doctor') {
+                        link.style.display = 'none';
+                    }
+                    if (link.classList.contains('role-admin') && role !== 'admin') {
+                        link.style.display = 'none';
+                    }
+                });
+            }
+
+            // --- Mobile Nav Toggle ---
+            const hamburger = document.querySelector('.hamburger-menu');
+            const mobileNav = document.querySelector('.mobile-nav');
+            const mainNavList = document.querySelector('.navbar-nav');
+
+            mobileNav.innerHTML = mainNavList.innerHTML;
+
+            hamburger.addEventListener('click', () => {
+                mobileNav.classList.toggle('open');
+                hamburger.innerHTML = mobileNav.classList.contains('open') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+            });
+
+            mobileNav.addEventListener('click', (e) => {
+                if (e.target.classList.contains('nav-link')) {
+                    mobileNav.classList.remove('open');
+                    hamburger.innerHTML = '<i class="fas fa-bars"></i>';
+                }
+            });
+
+
+            // --- Back to Top Button (JS-Created) ---
+            const backToTopBtn = document.createElement('button');
+            backToTopBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+            backToTopBtn.className = 'btn btn-primary';
+            backToTopBtn.title = 'Back to Top';
+            backToTopBtn.style.cssText = 'position: fixed; bottom: 2rem; left: 2rem; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 999; opacity: 0; visibility: hidden; transition: all 0.3s ease;';
+            document.body.appendChild(backToTopBtn);
+
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTopBtn.style.opacity = '1';
+                    backToTopBtn.style.visibility = 'visible';
+                } else {
+                    backToTopBtn.style.opacity = '0';
+                    backToTopBtn.style.visibility = 'hidden';
+                }
+            });
+
+            backToTopBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+
+            // --- Dashboard Tab Logic ---
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabName = button.getAttribute('data-tab');
+
+                    // Update buttons
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    // Update content
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${tabName}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+
+                    // Re-trigger counters if they become visible
+                    document.querySelectorAll('.animated-counter').forEach(counter => {
+                        // Reset to 0 if not visible, observer will pick it up if it becomes visible
+                        if (counter.closest('.tab-content').id !== `${tabName}-tab`) {
+                            counter.innerText = '0';
+                            counter.dataset.animated = 'false';
+                        }
+                    });
+                    // Re-run observer for the new tab
+                    initCounters();
+                });
+            });
+
+            // --- Animated Counters Logic ---
+            function animateCounter(el) {
+                const target = +el.dataset.target;
+                const duration = 1500; // ms
+                const stepTime = 20; // ms
+                const steps = duration / stepTime;
+                const increment = target / steps;
+
+                let current = 0;
+
+                const timer = setInterval(() => {
+                    current += increment;
+
+                    if (current >= target) {
+                        clearInterval(timer);
+                        if (el.dataset.formatInt !== undefined) {
+                            el.innerText = Math.floor(target).toLocaleString();
+                        } else if (el.dataset.formatFloat !== undefined) {
+                            el.innerText = target.toFixed(1);
+                        } else {
+                            el.innerText = target;
+                        }
+                    } else {
+                        if (el.dataset.formatInt !== undefined) {
+                            el.innerText = Math.floor(current).toLocaleString();
+                        } else if (el.dataset.formatFloat !== undefined) {
+                            el.innerText = current.toFixed(1);
+                        } else {
+                            el.innerText = Math.floor(current);
+                        }
+                    }
+                }, stepTime);
+
+                el.dataset.animated = 'true';
+            }
+
+            function initCounters() {
+                const counters = document.querySelectorAll('.animated-counter');
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting && entry.target.dataset.animated !== 'true') {
+                            animateCounter(entry.target);
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, {
+                    threshold: 0.5
+                });
+
+                counters.forEach(counter => {
+                    // Only observe visible counters
+                    if (counter.closest('.tab-content').classList.contains('active')) {
+                        observer.observe(counter);
+                    }
+                });
+            }
+
+
+            // --- Final Initialization ---
+            updateRoleBasedUI();
+            updateLanguage();
+            initCounters(); // Initial call for counters
+
+            // --- AI Chat Functionality ---
+            const OPENROUTER_API_KEY = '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';
+            const chatBtn = document.getElementById('ai-chat-btn');
+            const chatInterface = document.getElementById('ai-chat-interface');
+            const closeChat = document.getElementById('close-chat');
+            const chatMessages = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-chat');
+
+            // Toggle chat interface
+            chatBtn.addEventListener('click', () => {
+                chatInterface.style.display = chatInterface.style.display === 'flex' ? 'none' : 'flex';
+                if (chatInterface.style.display === 'flex') {
+                    chatInput.focus();
+                }
+            });
+
+            closeChat.addEventListener('click', () => {
+                chatInterface.style.display = 'none';
+            });
+
+            // Send message function
+            async function sendMessage() {
+                const message = chatInput.value.trim();
+                if (!message) return;
+
+                // Add user message to chat
+                addMessage(message, 'user');
+                chatInput.value = '';
+
+                // Show typing indicator
+                const typingId = addMessage('Thinking...', 'ai', true);
+
+                try {
+                    // Call OpenRouter API
+                    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+                            'HTTP-Referer': window.location.origin,
+                            'X-Title': 'Arogya Health Assistant'
+                        },
+                        body: JSON.stringify({
+                            model: 'meta-llama/llama-3.1-8b-instruct:free',
+                            messages: [
+                                {
+                                    role: 'system',
+                                    content: 'You are a helpful AI health assistant for the Arogya healthcare platform. Provide accurate, compassionate health advice. Always recommend consulting a doctor for serious concerns. Keep responses concise and friendly.'
+                                },
+                                {
+                                    role: 'user',
+                                    content: message
+                                }
+                            ],
+                            temperature: 0.7,
+                            max_tokens: 500
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    // Remove typing indicator
+                    document.getElementById(typingId).remove();
+
+                    if (data.choices && data.choices[0]) {
+                        addMessage(data.choices[0].message.content, 'ai');
+                    } else {
+                        addMessage('Sorry, I encountered an error. Please try again.', 'ai');
+                    }
+                } catch (error) {
+                    console.error('OpenRouter API Error:', error);
+                    document.getElementById(typingId).remove();
+                    addMessage('Sorry, I\'m having trouble connecting. Please check your internet connection and try again.', 'ai');
+                }
+            }
+
+            // Add message to chat
+            function addMessage(text, sender, isTyping = false) {
+                const messageId = 'msg-' + Date.now();
+                const isUser = sender === 'user';
+                const bgColor = isUser ? 'rgba(102, 126, 234, 0.3)' : 'rgba(102, 126, 234, 0.2)';
+                const borderColor = isUser ? '#764ba2' : '#667eea';
+                const align = isUser ? 'flex-end' : 'flex-start';
+
+                const messageDiv = document.createElement('div');
+                messageDiv.id = messageId;
+                messageDiv.style.cssText = `background: ${bgColor}; padding: 0.75rem; border-radius: 10px; border-left: 3px solid ${borderColor}; align-self: ${align}; max-width: 85%;`;
+
+                messageDiv.innerHTML = `
+                    <strong style="color: ${borderColor};">${isUser ? 'You' : 'AI Assistant'}</strong>
+                    <p style="margin: 0.5rem 0 0 0; color: #ccc; font-size: 0.9rem; white-space: pre-wrap;">${text}</p>
+                `;
+
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                return messageId;
+            }
+
+            // Event listeners for sending messages
+            sendBtn.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            // --- Voice AI Functionality ---
+            const voiceBtn = document.getElementById('voice-btn');
+            const autoSpeakCheckbox = document.getElementById('auto-speak');
+            const chatLangSelect = document.getElementById('chat-lang-select');
+            let recognition = null;
+            let isListening = false;
+
+            // Initialize Speech Recognition
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = chatLangSelect.value;
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    voiceBtn.style.background = 'linear-gradient(135deg, #ff1744, #d50000)';
+                    voiceBtn.innerHTML = '<i class="fas fa-stop"></i>';
+                    chatInput.placeholder = 'Listening...';
+                };
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    chatInput.value = transcript;
+                    // Auto-send after voice input
+                    setTimeout(() => sendMessage(), 500);
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    resetVoiceButton();
+                };
+
+                recognition.onend = () => {
+                    resetVoiceButton();
+                };
+
+                voiceBtn.addEventListener('click', () => {
+                    if (isListening) {
+                        recognition.stop();
+                    } else {
+                        recognition.lang = chatLangSelect.value;
+                        recognition.start();
+                    }
+                });
+            } else {
+                // Browser doesn't support speech recognition
+                voiceBtn.style.display = 'none';
+            }
+
+            function resetVoiceButton() {
+                isListening = false;
+                voiceBtn.style.background = 'rgba(255,255,255,0.1)';
+                voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                chatInput.placeholder = 'Ask me anything about health...';
+            }
+
+            // Text-to-Speech for AI responses
+            function speakText(text) {
+                if (!autoSpeakCheckbox.checked) return;
+
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                utterance.lang = chatLangSelect.value;
+
+                window.speechSynthesis.speak(utterance);
+            }
+
+            // Modify sendMessage to include speech output
+            const originalSendMessage = sendMessage;
+            sendMessage = async function () {
+                const message = chatInput.value.trim();
+                if (!message) return;
+
+                // Add user message to chat
+                addMessage(message, 'user');
+                chatInput.value = '';
+
+                // Show typing indicator
+                const typingId = addMessage('Thinking...', 'ai', true);
+
+                try {
+                    // Call OpenRouter API
+                    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+                            'HTTP-Referer': window.location.origin,
+                            'X-Title': 'Arogya Health Assistant'
+                        },
+                        body: JSON.stringify({
+                            model: 'meta-llama/llama-3.1-8b-instruct:free',
+                            messages: [
+                                {
+                                    role: 'system',
+                                    content: 'You are a helpful AI health assistant for the Arogya healthcare platform. Provide accurate, compassionate health advice. Always recommend consulting a doctor for serious concerns. Keep responses concise and friendly.'
+                                },
+                                {
+                                    role: 'user',
+                                    content: message
+                                }
+                            ],
+                            temperature: 0.7,
+                            max_tokens: 500
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    // Remove typing indicator
+                    document.getElementById(typingId).remove();
+
+                    if (data.choices && data.choices[0]) {
+                        const aiResponse = data.choices[0].message.content;
+                        addMessage(aiResponse, 'ai');
+                        speakText(aiResponse); // Speak the response
+                    } else {
+                        addMessage('Sorry, I encountered an error. Please try again.', 'ai');
+                    }
+                } catch (error) {
+                    console.error('OpenRouter API Error:', error);
+                    document.getElementById(typingId).remove();
+                    addMessage('Sorry, I\'m having trouble connecting. Please check your internet connection and try again.', 'ai');
+                }
+            };
+
+        });
+    </script>
+    <script type="module" src="auth-navbar.js"></script>
+    <script src="mobile-bottom-nav.js"></script>
+</body>
+
+</html>

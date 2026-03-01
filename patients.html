@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - Arogya</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #007aff;
+            --primary-light: #00b4d8;
+            --primary-lighter: #90e0ef;
+            --white: rgba(255, 255, 255, 0.9);
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --gradient: linear-gradient(135deg, var(--primary-light), var(--primary));
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #003b5c, #001a29);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* --- Video Background & Overlays (Matching index.html) --- */
+        #video-background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            overflow: hidden;
+        }
+
+        #bg-video {
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+        }
+
+        #gradient-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 180, 216, 0.3), rgba(0, 122, 255, 0.5));
+            z-index: -2;
+        }
+
+        #particle-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- Glassmorphism Helper (Matching index.html) --- */
+        .glass-panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Shimmer Effect (from your index.html) */
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 75%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: skewX(-25deg);
+            transition: left 0.7s ease-in-out;
+        }
+
+        .glass-panel:hover::before {
+            left: 150%;
+        }
+
+        .glass-panel:hover {
+            box-shadow: 0 8px 40px 0 rgba(0, 122, 255, 0.4);
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Disable hover for static panels */
+        .glass-panel.no-hover:hover {
+            transform: none;
+            box-shadow: var(--shadow);
+            border-color: var(--glass-border);
+        }
+
+        .glass-panel.no-hover::before {
+            display: none;
+        }
+
+
+        /* --- Button Styles (Matching index.html) --- */
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: var(--text-primary);
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 122, 255, 0.5);
+            filter: brightness(1.1);
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        /* --- Header / Navbar (Matching index.html) --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.25rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            padding: 1rem 5%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .navbar-logo i {
+            margin-right: 0.5rem;
+            color: var(--primary-lighter);
+        }
+
+        .navbar-nav {
+            list-style: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-item {
+            margin-left: 1.5rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 0.5rem 0;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-lighter);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--text-primary);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        /* Language & Role Selectors (Matching index.html) */
+        .settings-nav {
+            display: flex;
+            align-items: center;
+            margin-left: 1.5rem;
+        }
+
+        .glass-select-wrapper {
+            position: relative;
+            margin-left: 1rem;
+        }
+
+        .glass-select {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 0.5rem 2.5rem 0.5rem 1rem;
+            border-radius: 10px;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+
+        .glass-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--primary-lighter);
+        }
+
+        .glass-select-wrapper::after {
+            content: '\f078';
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        /* Mobile Nav (Matching index.html) */
+        .hamburger-menu {
+            display: none;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .mobile-nav {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: left 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            z-index: 1000;
+        }
+
+        .mobile-nav.open {
+            left: 0;
+        }
+
+        .mobile-nav .nav-item {
+            margin: 1.5rem 0;
+        }
+
+        .mobile-nav .nav-link {
+            font-size: 1.5rem;
+        }
+
+        /* --- Main Content --- */
+        .main-container {
+            padding: 8rem 5% 4rem;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* --- Section Title --- */
+        .section-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-light);
+            display: inline-block;
+        }
+
+        /* --- Patient Grid --- */
+        .patient-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .patient-card {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .patient-card img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid var(--primary-lighter);
+            margin-bottom: 1rem;
+            object-fit: cover;
+        }
+
+        .patient-card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .patient-card .patient-id {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .patient-card .btn {
+            margin-top: 1rem;
+        }
+
+        /* --- Vitals Charts & Table Section --- */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (min-width: 992px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .chart-container {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+        }
+
+        .chart-container h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .chart-mock {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chart-mock i {
+            font-size: 3rem;
+            color: var(--primary-lighter);
+        }
+
+        /* Patient Table */
+        .table-container {
+            padding: 2rem;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .glass-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .glass-table th,
+        .glass-table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .glass-table thead {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .glass-table th {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .glass-table tbody tr {
+            transition: background-color 0.3s ease;
+        }
+
+        .glass-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .glass-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- Vitals Modal --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-glass {
+            width: 90%;
+            max-width: 600px;
+            padding: 2rem;
+            transform: scale(0.9);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.open .modal-glass {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.75rem;
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+            color: var(--primary-light);
+        }
+
+        .modal-body p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+
+        /* --- Footer (Matching index.html) --- */
+        .footer {
+            margin-top: 0;
+            padding: 4rem 5% 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-column h4 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .footer-column h4::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--primary-light);
+        }
+
+        .footer-column p,
+        .footer-column a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 0.75rem;
+            display: block;
+            transition: color 0.3s ease;
+        }
+
+        .footer-column a:hover {
+            color: var(--primary-lighter);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-icons a {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            color: var(--primary-lighter);
+            transform: scale(1.1);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--glass-border);
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* --- Page Loader (Matching index.html) --- */
+        .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #001a29;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loader-logo {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            filter: blur(5px);
+            opacity: 0.5;
+            animation: pulse-blur 2s infinite ease-in-out;
+        }
+
+        .loader-logo i {
+            margin-right: 0.5rem;
+            color: var(--primary-lighter);
+        }
+
+        @keyframes pulse-blur {
+            0% {
+                filter: blur(5px);
+                opacity: 0.5;
+                transform: scale(1);
+            }
+
+            50% {
+                filter: blur(2px);
+                opacity: 1;
+                transform: scale(1.05);
+            }
+
+            100% {
+                filter: blur(5px);
+                opacity: 0.5;
+                transform: scale(1);
+            }
+        }
+
+        .loader-wrapper.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 992px) {
+            .navbar-nav {
+                display: none;
+            }
+
+            .hamburger-menu {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 6rem 3% 3rem;
+            }
+
+            .page-header h1 {
+                font-size: 2.5rem;
+            }
+
+            .section-title {
+                font-size: 1.75rem;
+            }
+
+            .table-container,
+            .chart-container {
+                padding: 1.5rem;
+            }
+
+            .glass-table {
+                font-size: 0.9rem;
+            }
+
+            .glass-table th,
+            .glass-table td {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="mobile-bottom-nav.css">
+</head>
+
+<body data-role="doctor">
+    <div class="loader-wrapper">
+        <div class="loader-logo"><i class="fa-solid fa-heart-pulse"></i>Arogya</div>
+    </div>
+
+    <div id="video-background-container">
+        <video autoplay muted loop playsinline id="bg-video"
+            poster="https://via.placeholder.com/1920x1080/003366/FFFFFF?text=Loading+Video...">
+            <source src="medical-bg.mp4" type="video/mp4">
+            <source src="medical-bg.webm" type="video/webm">
+        </video>
+        <div id="gradient-overlay"></div>
+        <canvas id="particle-overlay"></canvas>
+    </div>
+
+    <nav class="navbar">
+        <a href="index.html" class="navbar-logo"><i class="fa-solid fa-heart-pulse"></i>Arogya</a>
+
+        <ul class="navbar-nav">
+            <li class="nav-item"><a href="index.html" class="nav-link" data-lang-key="navHome"><i class="fas fa-home"></i>Home</a></li>
+            <li class="nav-item"><a href="about.html" class="nav-link" data-lang-key="navAbout"><i class="fas fa-info-circle"></i>About Us</a></li>
+            <li class="nav-item"><a href="health-dashboard.html" class="nav-link active" data-lang-key="navDashboard"><i class="fas fa-th-large"></i>Dashboard</a></li>
+            <li class="nav-item"><a href="symptom.html" class="nav-link" data-lang-key="navSymptom"><i class="fas fa-brain"></i>AI Checker</a></li>
+            <li class="nav-item"><a href="records.html" class="nav-link" data-lang-key="navRecords"><i class="fas fa-file-medical"></i>Records</a></li>
+            <li class="nav-item"><a href="donors.html" class="nav-link" data-lang-key="navDonors"><i class="fas fa-hand-holding-heart"></i>Donors</a></li>
+            <li class="nav-item"><a href="emergency.html" class="nav-link" data-lang-key="navEmergency"><i class="fas fa-ambulance"></i>Emergency</a></li>
+            <li class="nav-item"><a href="contact.html" class="nav-link" data-lang-key="navContact"><i class="fas fa-envelope"></i>Contact</a></li>
+        </ul>
+
+        <div class="settings-nav">
+            <div id="auth-container" style="margin-left: 1rem;">
+                <a href="login.html" class="btn btn-primary" data-lang-key="navLogin">Login</a>
+            </div>
+            <div class="hamburger-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <div class="mobile-nav">
+    </div>
+
+    <main class="main-container">
+        <header class="page-header">
+            <h1 data-lang-key="patientsTitle">Patient Dashboard</h1>
+            <p data-lang-key="patientsSubtitle">Manage and view your patient records and vitals.</p>
+        </header>
+
+        <h2 class="section-title" data-lang-key="patientsRecent">Recent Patients</h2>
+        <div class="patient-grid">
+            <div class="glass-panel patient-card">
+                <img src="https://via.placeholder.com/100/FFFFFF/007aff?text=JD" alt="Patient Photo">
+                <h3>John Doe</h3>
+                <p class="patient-id">ID: ARGY-12345</p>
+                <button class="btn btn-secondary btn-sm open-vitals-modal" data-patient="John Doe"
+                    data-lang-key="btnVitals">View Vitals</button>
+                <a href="records.html" class="btn btn-primary btn-sm" data-lang-key="btnRecords">View Records</a>
+            </div>
+            <div class="glass-panel patient-card">
+                <img src="https://via.placeholder.com/100/FFFFFF/00b4d8?text=JS" alt="Patient Photo">
+                <h3>Jane Smith</h3>
+                <p class="patient-id">ID: ARGY-67890</p>
+                <button class="btn btn-secondary btn-sm open-vitals-modal" data-patient="Jane Smith"
+                    data-lang-key="btnVitals">View Vitals</button>
+                <a href="records.html" class="btn btn-primary btn-sm" data-lang-key="btnRecords">View Records</a>
+            </div>
+            <div class="glass-panel patient-card">
+                <img src="https://via.placeholder.com/100/FFFFFF/90e0ef?text=ML" alt="Patient Photo">
+                <h3>Michael Lee</h3>
+                <p class="patient-id">ID: ARGY-24680</p>
+                <button class="btn btn-secondary btn-sm open-vitals-modal" data-patient="Michael Lee"
+                    data-lang-key="btnVitals">View Vitals</button>
+                <a href="records.html" class="btn btn-primary btn-sm" data-lang-key="btnRecords">View Records</a>
+            </div>
+        </div>
+
+        <div class="dashboard-layout">
+            <div class="glass-panel no-hover chart-container">
+                <h3 data-lang-key="patientsVitals">Patient Vitals Overview</h3>
+                <div class="chart-mock">
+                    <i class="fas fa-chart-line"></i>
+                    <span data-lang-key="patientsChartMock">(Mock Vitals Chart - BP & Heart Rate)</span>
+                </div>
+            </div>
+
+            <div class="glass-panel no-hover table-container">
+                <h3 style="margin-bottom: 1rem;" data-lang-key="patientsAll">All Patients</h3>
+                <div class="table-wrapper">
+                    <table class="glass-table">
+                        <thead>
+                            <tr>
+                                <th data-lang-key="tableName">Name</th>
+                                <th data-lang-key="tableID">Patient ID</th>
+                                <th data-lang-key="tableLastVisit">Last Visit</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>John Doe</td>
+                                <td>ARGY-12345</td>
+                                <td>2025-11-04</td>
+                                <td><button class="btn btn-secondary btn-sm open-vitals-modal" data-patient="John Doe"
+                                        data-lang-key="btnVitals">Vitals</button></td>
+                            </tr>
+                            <tr>
+                                <td>Jane Smith</td>
+                                <td>ARGY-67890</td>
+                                <td>2025-11-04</td>
+                                <td><button class="btn btn-secondary btn-sm open-vitals-modal" data-patient="Jane Smith"
+                                        data-lang-key="btnVitals">Vitals</button></td>
+                            </tr>
+                            <tr>
+                                <td>Michael Lee</td>
+                                <td>ARGY-24680</td>
+                                <td>2025-11-05</td>
+                                <td><button class="btn btn-secondary btn-sm open-vitals-modal"
+                                        data-patient="Michael Lee" data-lang-key="btnVitals">Vitals</button></td>
+                            </tr>
+                            <tr>
+                                <td>Emily Brown</td>
+                                <td>ARGY-13579</td>
+                                <td>2025-11-05</td>
+                                <td><button class="btn btn-secondary btn-sm open-vitals-modal"
+                                        data-patient="Emily Brown" data-lang-key="btnVitals">Vitals</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-column">
+                <h4 data-lang-key="footerAbout">About Arogya</h4>
+                <p data-lang-key="footerAboutText">Arogya is an intelligent telemedicine and healthcare ecosystem
+                    designed to provide smart, compassionate, and accessible healthcare for everyone.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h4 data-lang-key="footerQuickLinks">Quick Links</h4>
+                <a href="index.html" data-lang-key="navHome">Home</a>
+                <a href="about.html" data-lang-key="navAbout">About Us</a>
+                <a href="symptom.html" data-lang-key="navSymptom">Symptom Checker</a>
+                <a href="pharmacy.html" data-lang-key="navPharmacy">Pharmacy</a>
+            </div>
+            <div class="footer-column">
+                <h4 data-lang-key="footerContact">Contact Info</h4>
+                <p><i class="fas fa-map-marker-alt"></i> 123 Health St, Medicity</p>
+                <p><i class="fas fa-phone-alt"></i> +1 (555) 123-4567</p>
+                <p><i class="fas fa-envelope"></i> support@arogya.ai</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2025 Arogya. All rights reserved.
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="vitals-modal">
+        <div class="glass-panel modal-glass">
+            <div class="modal-header">
+                <h2 id="vitals-modal-title">Patient Vitals</h2>
+                <button class="modal-close-btn" id="modal-close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p data-lang-key="modalVitalsMock">This is a modal popup for viewing the vitals history of the selected
+                    patient.</p>
+                <p><strong>Blood Pressure:</strong> 120/80 mmHg</p>
+                <p><strong>Heart Rate:</strong> 72 bpm</p>
+                <p><strong>Temperature:</strong> 98.6°F (37°C)</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db } from "./firebase-config.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { doc, getDoc, collection, getDocs, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Page Loader ---
+            const loaderWrapper = document.querySelector('.loader-wrapper');
+
+            // --- Global State ---
+            let currentUser = null;
+
+            // --- Auth & Initial Load ---
+            // --- Auth & Initial Load ---
+            const authContainer = document.getElementById('auth-container');
+
+            onAuthStateChanged(auth, async (user) => {
+                currentUser = user;
+                if (user) {
+                    // Fetch User Details
+                    let userName = user.displayName || 'User';
+                    let role = localStorage.getItem('arogyarole') || 'doctor';
+
+                    try {
+                        const userDoc = await getDoc(doc(db, "users", user.uid));
+                        if (userDoc.exists()) {
+                            const data = userDoc.data();
+                            userName = data.name || userName;
+                            role = data.role || role;
+                            localStorage.setItem('arogyarole', role);
+                        }
+                    } catch (e) { console.warn("Fetch error", e); }
+
+                    // Render Profile Dropdown
+                    let dashboardLink = 'health-dashboard.html';
+                    if (role === 'doctor') dashboardLink = 'appointments.html';
+                    if (role === 'admin') dashboardLink = 'admin-dashboard.html';
+
+                    authContainer.innerHTML = `
+                        <div class="glass-select-wrapper" style="position: relative; margin-left:0;">
+                            <button id="profile-dropdown-btn" class="glass-select" style="display:flex; align-items:center; gap:0.5rem; padding-right:1rem;">
+                                <i class="fas fa-user-circle" style="font-size:1.2rem; color:var(--primary-lighter);"></i>
+                                <span style="max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${userName}</span>
+                            </button>
+                            <div id="profile-dropdown-menu" style="position: absolute; top: 110%; right: 0; background: var(--glass-bg); backdrop-filter: blur(15px); border: 1px solid var(--glass-border); border-radius: 10px; min-width: 200px; display: none; flex-direction: column; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.3); z-index: 2000;">
+                                <div style="padding: 1rem; border-bottom: 1px solid var(--glass-border);">
+                                    <div style="font-weight:600;">${userName}</div>
+                                    <small style="text-transform:uppercase; font-size:0.7rem; color:var(--primary-lighter);">${role}</small>
+                                </div>
+                                <a href="${dashboardLink}" style="padding: 0.75rem 1rem; color: var(--text-primary); text-decoration: none;"><i class="fas fa-columns" style="width:20px;"></i> Dashboard</a>
+                                <a href="settings.html" style="padding: 0.75rem 1rem; color: var(--text-primary); text-decoration: none;"><i class="fas fa-cog" style="width:20px;"></i> Settings</a>
+                                <div style="border-top: 1px solid var(--glass-border);"></div>
+                                <button id="logout-btn" style="width:100%; text-align:left; padding: 0.75rem 1rem; background: transparent; border: none; color: #ef4444; cursor: pointer;"><i class="fas fa-sign-out-alt" style="width:20px;"></i> Logout</button>
+                            </div>
+                        </div>
+                    `;
+
+                    setTimeout(() => {
+                        const btn = document.getElementById('profile-dropdown-btn');
+                        const menu = document.getElementById('profile-dropdown-menu');
+                        const logoutBtn = document.getElementById('logout-btn');
+                        if (btn && menu) {
+                            btn.addEventListener('click', (e) => { e.stopPropagation(); menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex'; });
+                            document.addEventListener('click', () => menu.style.display = 'none');
+                        }
+                        if (logoutBtn) logoutBtn.addEventListener('click', () => signOut(auth).then(() => window.location.reload()));
+                    }, 0);
+
+                    updateRoleBasedUI();
+                    await fetchPatients();
+                } else {
+                    window.location.href = 'login.html';
+                }
+                loaderWrapper.classList.add('hidden');
+            });
+
+            // --- Fetch Patients ---
+            async function fetchPatients() {
+                const gridContainer = document.querySelector('.patient-grid');
+                const tableBody = document.querySelector('.glass-table tbody');
+
+                gridContainer.innerHTML = '<p style="color:white;">Loading patients...</p>';
+                tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Loading...</td></tr>';
+
+                try {
+                    // Start by checking if we have any 'patients' in users collection
+                    // Note: Firestore requires an index for this if the collection is large, 
+                    // but for small datasets it might work or throw 'index needed'.
+                    // If 'users' collection isn't fully populated with roles, this might be empty.
+                    // For DEMO: We will fetch distinct patients from 'appointments' OR just fetch all 'users' with role 'patient'.
+                    // Let's try fetching users with role 'patient'.
+
+                    const q = query(collection(db, "users"), where("role", "==", "patient"));
+                    const snapshot = await getDocs(q);
+
+                    let patients = [];
+                    snapshot.forEach(doc => {
+                        patients.push({ id: doc.id, ...doc.data() });
+                    });
+
+                    // Fallback for demo: if no patients found (because users aren't seeded with roles), 
+                    // we might want to seed some mock data or just show empty.
+                    if (patients.length === 0) {
+                        gridContainer.innerHTML = '<p style="color:white;">No patients found.</p>';
+                        tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No patients registered.</td></tr>';
+                        return;
+                    }
+
+                    renderPatientGrid(patients.slice(0, 3)); // Show top 3 recent
+                    renderPatientTable(patients);
+
+                } catch (e) {
+                    console.error("Error fetching patients:", e);
+                    gridContainer.innerHTML = '<p style="color:red;">Error loading patients.</p>';
+                    tableBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:red;">${e.message}</td></tr>`;
+                }
+            }
+
+            function renderPatientGrid(patients) {
+                const container = document.querySelector('.patient-grid');
+                container.innerHTML = '';
+                patients.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = 'glass-panel patient-card';
+                    card.innerHTML = `
+                        <img src="https://ui-avatars.com/api/?name=${p.name || 'User'}&background=random" alt="Patient Photo">
+                        <h3>${p.name || 'Unknown'}</h3>
+                        <p class="patient-id">ID: ${p.id.substring(0, 6).toUpperCase()}</p>
+                        <button class="btn btn-secondary btn-sm open-vitals-modal" data-patient="${p.name || 'User'}" data-lang-key="btnVitals">View Vitals</button>
+                        <a href="records.html?uid=${p.id}" class="btn btn-primary btn-sm" data-lang-key="btnRecords">View Records</a>
+                    `;
+                    container.appendChild(card);
+                });
+                attachModalListeners();
+            }
+
+            function renderPatientTable(patients) {
+                const tbody = document.querySelector('.glass-table tbody');
+                tbody.innerHTML = '';
+                patients.forEach(p => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${p.name || 'Unknown'}</td>
+                        <td>${p.id.substring(0, 8).toUpperCase()}</td>
+                        <td>${p.lastVisit || 'N/A'}</td>
+                        <td><button class="btn btn-secondary btn-sm open-vitals-modal" data-patient="${p.name || 'User'}" data-lang-key="btnVitals">Vitals</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                attachModalListeners();
+            }
+
+            // --- Vitals Modal Logic (Dynamic) ---
+            function attachModalListeners() {
+                const modal = document.getElementById('vitals-modal');
+                const openModalBtns = document.querySelectorAll('.open-vitals-modal');
+                const closeModalBtn = document.getElementById('modal-close-btn');
+
+                const openModal = (e) => {
+                    const patientName = e.currentTarget.getAttribute('data-patient');
+                    const titleEl = document.getElementById('vitals-modal-title');
+                    // Simple mock vitals randomization
+                    const bp = Math.floor(Math.random() * (140 - 110) + 110) + "/" + Math.floor(Math.random() * (90 - 70) + 70);
+                    const hr = Math.floor(Math.random() * (100 - 60) + 60);
+                    const temp = (Math.random() * (99 - 97) + 97).toFixed(1);
+
+                    const body = modal.querySelector('.modal-body');
+                    body.innerHTML = `
+                        <p><strong>Patient:</strong> ${patientName}</p>
+                        <hr style="margin: 1rem 0; border-color: rgba(255,255,255,0.1);">
+                        <p><strong>Blood Pressure:</strong> ${bp} mmHg</p>
+                        <p><strong>Heart Rate:</strong> ${hr} bpm</p>
+                        <p><strong>Temperature:</strong> ${temp}°F</p>
+                    `;
+
+                    titleEl.innerText = "Vitals: " + patientName;
+                    modal.classList.add('open');
+                };
+
+                const closeModal = () => { modal.classList.remove('open'); };
+
+                // Remove existing listeners to avoid duplicates if re-rendered? 
+                // Actually creating new elements so fresh listeners are fine.
+                openModalBtns.forEach(btn => btn.addEventListener('click', openModal));
+
+                // Ensure close button only attached once or safely re-attached
+                closeModalBtn.onclick = closeModal;
+                modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+            }
+
+
+            // --- Navbar Scroll Effect ---
+            const navbar = document.querySelector('.navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) navbar.classList.add('scrolled');
+                else navbar.classList.remove('scrolled');
+            });
+
+            // --- Particle Animation ---
+            try {
+                const canvas = document.getElementById('particle-overlay');
+                if (canvas) {
+                    const ctx = canvas.getContext('2d');
+                    let particles = [];
+                    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+                    function initParticles() {
+                        particles = [];
+                        let count = Math.floor(canvas.width * canvas.height / 25000);
+                        for (let i = 0; i < count; i++) particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: Math.random() * 2 + 1, speedX: (Math.random() * .5 - .25), speedY: (Math.random() * .5 - .25), opacity: Math.random() * .3 + .1 });
+                    }
+                    function draw() {
+                        if (!ctx) return;
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        particles.forEach(p => {
+                            ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                            ctx.fillStyle = `rgba(144, 224, 239, ${p.opacity})`; ctx.fill();
+                            p.x += p.speedX; p.y += p.speedY;
+                            if (p.x < -p.size) p.x = canvas.width + p.size; if (p.x > canvas.width + p.size) p.x = -p.size;
+                            if (p.y < -p.size) p.y = canvas.height + p.size; if (p.y > canvas.height + p.size) p.y = -p.size;
+                        });
+                        requestAnimationFrame(draw);
+                    }
+                    resizeCanvas(); initParticles(); draw();
+                    window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+                }
+            } catch (e) { }
+
+            const bgVideo = document.getElementById('bg-video');
+            if (bgVideo) {
+                bgVideo.addEventListener('error', () => { bgVideo.style.display = 'none'; });
+            }
+
+
+            // --- Role / Lang Logic ---
+            function updateRoleBasedUI() {
+                const role = localStorage.getItem('arogyarole') || 'doctor'; // Default to doctor for this page test? Or strictly follow auth?
+                // Actually let's trust localStorage for UI state, but use Auth for data.
+                document.body.setAttribute('data-role', role);
+                const navItems = document.querySelectorAll('.nav-item');
+                navItems.forEach(item => {
+                    if (item.classList.contains('role-patient') || item.classList.contains('role-doctor') || item.classList.contains('role-admin')) {
+                        item.style.display = 'none';
+                    }
+                });
+                navItems.forEach(item => {
+                    if (item.classList.contains(`role-${role}`)) {
+                        item.style.display = 'block';
+                    }
+                });
+            }
+
+            // Mobile Nav
+            const hamburger = document.querySelector('.hamburger-menu');
+            const mobileNav = document.querySelector('.mobile-nav');
+            const mainNavList = document.querySelector('.navbar-nav');
+            if (hamburger && mobileNav && mainNavList) {
+                mobileNav.innerHTML = mainNavList.innerHTML;
+                hamburger.addEventListener('click', () => {
+                    mobileNav.classList.toggle('open');
+                    hamburger.innerHTML = mobileNav.classList.contains('open') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+                });
+                mobileNav.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('nav-link')) {
+                        mobileNav.classList.remove('open');
+                        hamburger.innerHTML = '<i class="fas fa-bars"></i>';
+                    }
+                });
+            }
+
+            // Back to Top (Reuse)
+            const backToTopBtn = document.createElement('button');
+            backToTopBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+            backToTopBtn.className = 'btn btn-primary';
+            backToTopBtn.style.cssText = 'position: fixed; bottom: 2rem; left: 2rem; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 999; opacity: 0; visibility: hidden; transition: all 0.3s ease;';
+            document.body.appendChild(backToTopBtn);
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) { backToTopBtn.style.opacity = '1'; backToTopBtn.style.visibility = 'visible'; }
+                else { backToTopBtn.style.opacity = '0'; backToTopBtn.style.visibility = 'hidden'; }
+            });
+            backToTopBtn.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+            // --- Lang support (Simplified) ---
+            const translations = { en: { navHome: "Home" } };
+            function updateLanguage() {
+                // Placeholder
+            }
+        });
+    </script>
+    <script type="module" src="auth-navbar.js"></script>
+    <script src="mobile-bottom-nav.js"></script>
+</body>
+
+</html>

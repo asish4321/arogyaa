@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #070b1f;
+            --bg-mid: #11173a;
+            --neon-blue: #5bc6ff;
+            --neon-purple: #7f6dff;
+            --neon-violet: #b264ff;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-strong: rgba(255, 255, 255, 0.14);
+            --glass-border: rgba(255, 255, 255, 0.24);
+            --text-main: #eff4ff;
+            --text-sub: #afc0ec;
+            --shadow: 0 16px 40px rgba(7, 10, 30, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(93, 91, 255, 0.24), transparent 40%),
+                radial-gradient(circle at 80% 10%, rgba(80, 198, 255, 0.2), transparent 36%),
+                linear-gradient(160deg, #060915 0%, #0d1230 45%, #14123a 100%);
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--text-main);
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .android-device {
+            width: 100vw;
+            height: 100vh;
+            border-radius: 0;
+            background: linear-gradient(180deg, #0c1231 0%, #0c112c 100%);
+            box-shadow: none;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .android-device::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 112px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(180, 201, 255, 0.35);
+            z-index: 22;
+        }
+
+        .top-nav {
+            position: absolute;
+            top: 32px;
+            left: 14px;
+            right: 14px;
+            z-index: 22;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(9, 35, 88, 0.96), rgba(7, 30, 79, 0.96));
+            border: 1px solid rgba(123, 177, 255, 0.35);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 18px rgba(3, 12, 36, 0.46);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.73rem;
+            font-weight: 600;
+            color: #eff6ff;
+            line-height: 1;
+        }
+
+        .brand i {
+            font-size: 0.85rem;
+            color: #7fe3ff;
+        }
+
+        .nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #f2f7ff;
+            font-size: 0.67rem;
+            font-weight: 600;
+        }
+
+        .greet-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(168, 201, 255, 0.38);
+            background: rgba(7, 28, 76, 0.52);
+        }
+
+        .greet-chip i {
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(160, 196, 255, 0.5);
+            color: #c4d8ff;
+            font-size: 0.55rem;
+        }
+
+        .user-badge {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            display: grid;
+            place-items: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #f3fcff;
+            background: linear-gradient(180deg, #1eb8a8, #0d8a8d);
+            border: 1px solid rgba(187, 255, 250, 0.68);
+        }
+
+        .camera-hole {
+            position: absolute;
+            top: 14px;
+            right: 22px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 38% 35%, #2b355d 0%, #050814 64%);
+            border: 1px solid rgba(169, 191, 246, 0.28);
+            z-index: 23;
+        }
+
+        .top-stage {
+            height: 40%;
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 5%, rgba(115, 113, 255, 0.28), transparent 48%),
+                radial-gradient(circle at 10% 85%, rgba(84, 205, 255, 0.24), transparent 50%),
+                linear-gradient(170deg, #11153b 0%, #0c1233 56%, #0a122e 100%);
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(0.4px);
+        }
+
+        .orb.one {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(96, 190, 255, 0.45) 0%, rgba(96, 190, 255, 0) 70%);
+            top: 30px;
+            left: -44px;
+        }
+
+        .orb.two {
+            width: 260px;
+            height: 260px;
+            background: radial-gradient(circle, rgba(157, 93, 255, 0.42) 0%, rgba(157, 93, 255, 0) 70%);
+            top: -52px;
+            right: -70px;
+        }
+
+        .avatar-wrap {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 88px 14px 8px;
+        }
+
+        .avatar-glow {
+            position: absolute;
+            width: 290px;
+            height: 290px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(125, 173, 255, 0.3) 0%, rgba(88, 66, 255, 0.08) 56%, transparent 72%);
+            filter: blur(8px);
+        }
+
+        .spline-shell {
+            width: 100%;
+            max-width: 360px;
+            height: 100%;
+            max-height: 270px;
+            border-radius: 24px;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.05));
+            border: 1px solid rgba(160, 208, 255, 0.22);
+            box-shadow: inset 0 0 26px rgba(129, 128, 255, 0.18), 0 20px 34px rgba(17, 28, 79, 0.4);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .spline-frame {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border: 0;
+            background: transparent;
+            transform: scale(1.18) translateY(8px);
+            transform-origin: center 44%;
+        }
+
+        .chat-shell {
+            height: 60%;
+            margin-top: -18px;
+            border-radius: 34px 34px 0 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.07) 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: var(--shadow);
+            padding: 18px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-bottom: 106px;
+        }
+
+        .grabber {
+            width: 48px;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(240, 244, 255, 0.44);
+            margin: 0 auto 4px;
+        }
+
+        .chat-log {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 2px;
+        }
+
+        .bubble {
+            max-width: 82%;
+            padding: 12px 14px;
+            border-radius: 18px;
+            font-size: 0.93rem;
+            line-height: 1.4;
+            box-shadow: 0 10px 22px rgba(13, 17, 42, 0.3);
+        }
+
+        .bubble.ai {
+            align-self: flex-start;
+            background: linear-gradient(145deg, rgba(102, 211, 255, 0.2), rgba(133, 112, 255, 0.22));
+            border: 1px solid rgba(150, 212, 255, 0.34);
+            color: #eaf3ff;
+        }
+
+        .bubble.user {
+            align-self: flex-end;
+            background: linear-gradient(145deg, rgba(114, 93, 255, 0.74), rgba(95, 180, 255, 0.78));
+            border: 1px solid rgba(196, 205, 255, 0.34);
+            color: #f8fbff;
+        }
+
+        .composer {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 8px;
+            padding: 8px;
+            border-radius: 18px;
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .composer input {
+            width: 100%;
+            background: transparent;
+            border: 0;
+            outline: 0;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            padding: 0 6px;
+        }
+
+        .composer input::placeholder { color: var(--text-sub); }
+
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border: 0;
+            border-radius: 14px;
+            color: #f4f8ff;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+        }
+
+        .mic-btn {
+            background: linear-gradient(140deg, rgba(101, 215, 255, 0.8), rgba(127, 105, 255, 0.8));
+        }
+
+        .send-btn {
+            background: linear-gradient(140deg, rgba(142, 114, 255, 0.92), rgba(91, 184, 255, 0.92));
+        }
+
+        .listening {
+            animation: pulse 1.2s infinite;
+        }
+
+        .mobile-bottom-nav {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 25;
+            border-radius: 22px 22px 0 0;
+            padding: 9px 8px 12px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2px;
+            background: #f4f6fb;
+            border-top: 1px solid rgba(131, 147, 180, 0.35);
+            box-shadow: 0 -10px 24px rgba(9, 16, 38, 0.22);
+        }
+
+        .mobile-item {
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+            color: #6f788d;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 6px 4px;
+            font-size: 0.64rem;
+            font-weight: 600;
+        }
+
+        .mobile-item i {
+            font-size: 1rem;
+        }
+
+        .mobile-item.active {
+            color: #008a72;
+        }
+
+        .mobile-item.center-ai {
+            margin-top: -24px;
+            color: #ffffff;
+        }
+
+        .mobile-item.center-ai i {
+            width: 54px;
+            height: 54px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #18c9ac, #0ba398);
+            border: 4px solid #f4f6fb;
+            box-shadow: 0 10px 20px rgba(16, 181, 157, 0.35);
+            display: grid;
+            place-items: center;
+            font-size: 1.1rem;
+        }
+
+        .mobile-item.center-ai span {
+            margin-top: 2px;
+            color: #008a72;
+            font-weight: 700;
+        }
+
+        .more-panel {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 94px;
+            z-index: 26;
+            background: #f4f6fb;
+            border: 1px solid #d2d9e6;
+            border-radius: 14px;
+            box-shadow: 0 16px 34px rgba(12, 20, 42, 0.35);
+            padding: 10px;
+            display: none;
+        }
+
+        .more-panel.open {
+            display: block;
+        }
+
+        .more-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .more-link {
+            border: 1px solid #d4dbe8;
+            background: #e9edf3;
+            color: #3b4a5f;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.82rem;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+        }
+
+        .more-link i {
+            width: 18px;
+            text-align: center;
+            color: #127f88;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(105, 196, 255, 0.45); }
+            70% { box-shadow: 0 0 0 14px rgba(105, 196, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(105, 196, 255, 0); }
+        }
+
+        @media (max-height: 760px) {
+            .android-device { height: 100vh; }
+            .top-stage { height: 38%; }
+            .chat-shell { height: 62%; }
+            .top-nav { top: 28px; }
+            .avatar-wrap { padding-top: 78px; }
+            .spline-shell { max-height: 245px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="android-device" aria-label="AI symptom assistant mockup">
+        <div class="camera-hole" aria-hidden="true"></div>
+        <nav class="top-nav" aria-label="Primary navigation">
+            <div class="brand"><i class="fa-solid fa-heart-pulse"></i><span>Arogya</span></div>
+            <div class="nav-right">
+                <div class="greet-chip">
+                    <i class="fa-solid fa-flag"></i>
+                    <span>Hi, Asish chowdary</span>
+                </div>
+                <div class="user-badge">U</div>
+            </div>
+        </nav>
+
+        <section class="top-stage">
+            <div class="orb one"></div>
+            <div class="orb two"></div>
+            <div class="avatar-wrap">
+                <div class="avatar-glow" aria-hidden="true"></div>
+                <div class="spline-shell" role="img" aria-label="3D AI medical avatar">
+                    <iframe class="spline-frame" src="https://my.spline.design/nancylookingaround-kgZLY8E1RpIQAbnTseZxSBNm/?zoom=2.5&logo=0" title="3D AI avatar" loading="eager" allowfullscreen></iframe>
+                </div>
+            </div>
+        </section>
+
+        <section class="chat-shell">
+            <div class="grabber" aria-hidden="true"></div>
+            <div class="chat-log" id="chat-log" aria-live="polite">
+                <div class="bubble ai">Hi, I am your AI symptom assistant. Tell me what you are feeling.</div>
+                <div class="bubble user">I have mild fever and a sore throat since yesterday.</div>
+                <div class="bubble ai">Thanks. Any cough, body pain, or shortness of breath?</div>
+            </div>
+
+            <form class="composer" id="composer" autocomplete="off">
+                <input id="chat-input" type="text" placeholder="Describe your symptoms..." />
+                <button type="button" class="icon-btn mic-btn" id="mic-btn" aria-label="Voice input">
+                    <i class="fa-solid fa-microphone"></i>
+                </button>
+                <button type="submit" class="icon-btn send-btn" aria-label="Send message">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </section>
+
+        <div class="mobile-bottom-nav" aria-label="Bottom navigation">
+            <button class="mobile-item" type="button" aria-label="Home" data-route="index.html">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </button>
+            <button class="mobile-item active" type="button" aria-label="Symptom" data-route="symptom.html" aria-current="page">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span>Symptom</span>
+            </button>
+            <button class="mobile-item center-ai" type="button" aria-label="AI" data-route="symptom.html">
+                <i class="fa-solid fa-microphone"></i>
+                <span>AI</span>
+            </button>
+            <button class="mobile-item" type="button" aria-label="Donor" data-route="donors.html">
+                <i class="fa-solid fa-droplet"></i>
+                <span>Donor</span>
+            </button>
+            <button class="mobile-item" type="button" aria-label="More" data-route="settings.html" id="more-btn">
+                <i class="fa-solid fa-table-cells-large"></i>
+                <span>More</span>
+            </button>
+        </div>
+
+        <section class="more-panel" id="more-panel" aria-label="More options">
+            <div class="more-grid">
+                <a class="more-link" href="records.html"><i class="fa-solid fa-file-medical"></i>Records</a>
+                <a class="more-link" href="pharmacy.html"><i class="fa-solid fa-pills"></i>Pharmacy</a>
+                <a class="more-link" href="emergency.html"><i class="fa-solid fa-truck-medical"></i>Emergency</a>
+                <a class="more-link" href="ambulance-driver.html"><i class="fa-solid fa-ambulance"></i>Amb Driver</a>
+                <a class="more-link" href="ambulance-hospital.html"><i class="fa-solid fa-hospital"></i>Amb Hospital</a>
+                <a class="more-link" href="health-dashboard.html"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
+                <a class="more-link" href="Telemedicine.html"><i class="fa-solid fa-user-doctor"></i>Telemedicine</a>
+                <a class="more-link" href="appointments.html"><i class="fa-solid fa-calendar-check"></i>Appointments</a>
+                <a class="more-link" href="contact.html"><i class="fa-solid fa-envelope"></i>Contact</a>
+                <a class="more-link" href="about.html"><i class="fa-solid fa-circle-info"></i>About</a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const composer = document.getElementById('composer');
+        const input = document.getElementById('chat-input');
+        const chatLog = document.getElementById('chat-log');
+        const micBtn = document.getElementById('mic-btn');
+
+        composer.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = input.value.trim();
+            if (!text) return;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble user';
+            bubble.textContent = text;
+            chatLog.appendChild(bubble);
+            chatLog.scrollTop = chatLog.scrollHeight;
+            input.value = '';
+        });
+
+        micBtn.addEventListener('click', () => {
+            micBtn.classList.toggle('listening');
+        });
+
+        const navButtons = document.querySelectorAll('.mobile-item[data-route]');
+        const currentPage = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+        const moreBtn = document.getElementById('more-btn');
+        const morePanel = document.getElementById('more-panel');
+
+        navButtons.forEach((btn) => {
+            const route = (btn.dataset.route || '').toLowerCase();
+            const isActive = route === currentPage;
+            btn.classList.toggle('active', isActive);
+            if (isActive) {
+                btn.setAttribute('aria-current', 'page');
+            } else {
+                btn.removeAttribute('aria-current');
+            }
+
+            btn.addEventListener('click', () => {
+                if (btn === moreBtn) return;
+                if (!route || route === currentPage) return;
+                window.location.href = route;
+            });
+        });
+
+        if (moreBtn && morePanel) {
+            moreBtn.addEventListener('click', () => {
+                morePanel.classList.toggle('open');
+            });
+
+            document.addEventListener('click', (event) => {
+                const clickInsidePanel = morePanel.contains(event.target);
+                const clickMoreButton = moreBtn.contains(event.target);
+                if (!clickInsidePanel && !clickMoreButton) {
+                    morePanel.classList.remove('open');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
